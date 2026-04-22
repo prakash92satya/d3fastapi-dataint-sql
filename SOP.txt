@@ -1,0 +1,166 @@
+## Test POST
+
+POST /tasks
+
+{
+  "title": "Learn FastAPI",
+  "description": "Async SQLAlchemy setup"
+}
+
+{
+  "title": "SQL LITE3",
+  "description": "Setup sql lite 2 with cmd and path."
+}
+
+
+GET/tasks
+
+
+
+
+
+sqlalchemy.url = sqlite:///./test.db
+
+
+👉 That means:
+
+* It’s a **SQLite file**
+* Located in your **project root folder**
+* File name: `test.db`
+
+
+
+
+test.db
+
+
+# 👀 2. Open DB using DB Browser (EASIEST)
+
+Use DB Browser for SQLite
+
+### Steps:
+
+1. Install it
+2. Open → **Open Database**
+3. Select `test.db`
+4. Go to **Browse Data**
+5. Choose table: `tasks`
+
+
+
+# 💻 3. Check via Command Line (no install)
+
+Run:
+
+sqlite3 test.db
+
+.tables
+
+
+👉 Should show:
+
+tasks
+
+
+Now check data:
+
+SELECT * FROM tasks;
+
+.exit
+
+
+# 🧪 4. Check via FastAPI (already built)
+
+Open:
+
+```
+http://127.0.0.1:8000/docs
+```
+
+Call:
+
+* `GET /tasks`
+
+👉 This is actually the **best real-world test**
+
+---
+
+# 🐍 5. Check using Python (advanced)
+
+Create a quick script:
+
+```python
+import sqlite3
+
+conn = sqlite3.connect("test.db")
+cursor = conn.cursor()
+
+cursor.execute("SELECT * FROM tasks")
+rows = cursor.fetchall()
+
+for row in rows:
+    print(row)
+
+conn.close()
+```
+
+---
+
+# ⚠️ Common Issues
+
+### ❌ "No such table: tasks"
+
+Means:
+
+* Tables not created
+
+👉 Fix:
+Make sure this runs:
+
+```python
+await conn.run_sync(Base.metadata.create_all)
+```
+
+---
+
+### ❌ Empty DB
+
+Means:
+
+* You didn’t POST data yet
+
+👉 Use `/docs` → POST `/tasks`
+
+---
+
+### ❌ Wrong DB path
+
+If running from different folder, SQLite creates new file.
+
+👉 Always run from project root:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+---
+
+# 🧠 Quick DevOps Insight
+
+SQLite is fine for local, but:
+
+* ❌ Not for multi-user apps
+* ❌ Not for production scaling
+
+👉 Later switch to:
+
+```bash
+postgresql+asyncpg://...
+```
+
+---
+
+If you want, I can:
+
+* Show you **how to connect this DB in DBeaver**
+* Or move this setup to **PostgreSQL + Docker (real production style)**
